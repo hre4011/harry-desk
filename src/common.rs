@@ -1819,7 +1819,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = "DdqZxbf2JXeNkTu8UBHJChfm1zRxwi41jysX2Lngbcw=".to_owned();
+        key = "eiIKAUvG8MITvAbOOxHrS+fnnPp6XKF6pXtfYeqCfSI=".to_owned();
     }
     key
 }
