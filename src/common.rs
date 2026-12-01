@@ -1028,19 +1028,7 @@ pub fn is_setup(name: &str) -> bool {
     name.to_lowercase().ends_with("install.exe")
 }
 
-pub fn get_custom_rendezvous_server(custom: String) -> String {
-    #[cfg(windows)]
-    if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
-        if !lic.host.is_empty() {
-            return lic.host.clone();
-        }
-    }
-    if !custom.is_empty() {
-        return custom;
-    }
-    if !config::PROD_RENDEZVOUS_SERVER.read().unwrap().is_empty() {
-        return config::PROD_RENDEZVOUS_SERVER.read().unwrap().clone();
-    }
+pub fn get_custom_rendezvous_server(_custom: String) -> String {
     "desk.harrytech.ir".to_owned()
 }
 
@@ -1812,16 +1800,13 @@ pub async fn get_key(sync: bool) -> String {
     #[cfg(target_os = "ios")]
     let mut key = Config::get_option("key");
     #[cfg(not(target_os = "ios"))]
-    let mut key = if sync {
+    let _stored_key = if sync {
         Config::get_option("key")
     } else {
         let mut options = crate::ipc::get_options_async().await;
         options.remove("key").unwrap_or_default()
     };
-    if key.is_empty() {
-        key = "eiIKAUvG8MITvAbOOxHrS+fnnPp6XKF6pXtfYeqCfSI=".to_owned();
-    }
-    key
+    "DdqZxbf2JXeNkTu8UBHJChfm1zRxwi41jysX2Lngbcw=".to_owned()
 }
 
 pub fn pk_to_fingerprint(pk: Vec<u8>) -> String {
@@ -2759,6 +2744,14 @@ mod tests {
             Duration::from_secs_f64(dur.as_secs_f64() * 0.499 * 1e-9),
             Duration::from_nanos(0)
         );
+    }
+
+    #[tokio::test]
+    async fn test_harrydesk_client_uses_only_the_pinned_server_and_key() {
+        assert_eq!(get_custom_rendezvous_server("other.example".to_owned()), "desk.harrytech.ir");
+        assert_eq!(Config::get_rendezvous_server(), "desk.harrytech.ir:21116");
+        assert_eq!(Config::get_rendezvous_servers(), vec!["desk.harrytech.ir"]);
+        assert_eq!(get_key(true).await, "DdqZxbf2JXeNkTu8UBHJChfm1zRxwi41jysX2Lngbcw=");
     }
 
     #[test]
